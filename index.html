@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Starry Night ✨ Fes, Morocco</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0a0f1e 0%, #1a1f35 100%);
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .star-map-container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(10, 15, 30, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 30px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 215, 0, 0.2) inset;
+            border: 1px solid rgba(255, 215, 150, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* Moroccan pattern overlay */
+        .star-map-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(200, 160, 100, 0.05) 1px, transparent 1px),
+                radial-gradient(circle at 90% 70%, rgba(200, 160, 100, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #ffd966, #ffb347, #ff9f4b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            text-shadow: 0 0 30px rgba(255, 200, 100, 0.5);
+            margin-bottom: 10px;
+            font-weight: 400;
+        }
+        
+        .header h2 {
+            color: #e0d0ff;
+            font-size: 1.3rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            border-bottom: 1px dashed rgba(255, 215, 150, 0.4);
+            padding-bottom: 15px;
+        }
+        
+        .star-map {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1/0.9;
+            background: radial-gradient(ellipse at 30% 40%, #151e35, #080b18);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 200, 100, 0.3);
+            margin-bottom: 25px;
+            z-index: 1;
+        }
+        
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            z-index: 1;
+            position: relative;
+        }
+        
+        .date-picker {
+            background: rgba(20, 25, 45, 0.8);
+            border-radius: 50px;
+            padding: 8px 20px;
+            border: 1px solid rgba(255, 200, 150, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .date-picker label {
+            color: #ffe6b3;
+            font-size: 1rem;
+            font-weight: 300;
+        }
+        
+        .date-picker input, .date-picker select {
+            background: rgba(10, 15, 30, 0.8);
+            border: 1px solid #ffb669;
+            color: #fff0d0;
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        
+        .date-picker select option {
+            background: #1a1f35;
+            color: #fff0d0;
+        }
+        
+        .date-picker input::-webkit-calendar-picker-indicator {
+            filter: invert(0.8) sepia(1) hue-rotate(320deg);
+            cursor: pointer;
+        }
+        
+        .message-box {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 60px;
+            padding: 25px 35px;
+            border: 1px solid rgba(255, 215, 130, 0.3);
+            backdrop-filter: blur(5px);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .message-box p {
+            color: #fff5e6;
+            font-size: 1.3rem;
+            line-height: 1.7;
+            font-style: italic;
+            text-shadow: 0 2px 10px rgba(255, 200, 150, 0.3);
+        }
+        
+        .message-box .signature {
+            margin-top: 15px;
+            color: #ffd8ad;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+        }
+        
+        .hearts {
+            position: relative;
+            height: 30px;
+            margin-top: 15px;
+            text-align: center;
+            z-index: 1;
+        }
+        
+        .hearts span {
+            display: inline-block;
+            font-size: 1.8rem;
+            animation: pulse 2s infinite;
+            margin: 0 5px;
+            opacity: 0.8;
+        }
+        
+        .hearts span:nth-child(2) { animation-delay: 0.3s; }
+        .hearts span:nth-child(3) { animation-delay: 0.6s; }
+        .hearts span:nth-child(4) { animation-delay: 0.9s; }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.3); opacity: 1; text-shadow: 0 0 20px #ff9f4b; }
+        }
+        
+        .footer {
+            text-align: center;
+            color: #a9b7d4;
+            font-size: 0.9rem;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Moroccan star decoration */
+        .moroccan-star {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 215, 130, 0.1);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            z-index: 0;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+    <div class="star-map-container">
+        <div class="moroccan-star"></div>
+        
+        <div class="header">
+            <h1>✨ Our Celestial Map ✨</h1>
+            <h2>the night sky blessed our meeting</h2>
+        </div>
+        
+        <div class="star-map">
+            <canvas id="starCanvas" width="800" height="720"></canvas>
+        </div>
+        
+        <div class="controls">
+            <div class="date-picker">
+                <label for="specialDate">🌟 special date</label>
+                <input type="date" id="specialDate" value="2023-06-15">
+            </div>
+            <div class="date-picker">
+                <label for="location">📍 location</label>
+                <select id="location">
+                    <option value="paris">Paris, France</option>
+                    <option value="nyc">New York, USA</option>
+                    <option value="tokyo">Tokyo, Japan</option>
+                    <option value="london">London, UK</option>
+                    <option value="sydney">Sydney, Australia</option>
+                    <option value="fes" selected>✨ Fes, Morocco ✨</option>
+                    <option value="marrakech">Marrakech, Morocco</option>
+                    <option value="casablanca">Casablanca, Morocco</option>
+                    <option value="custom">our special place</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="message-box" id="messageBox">
+            <p id="starMessage">"Under the stars of Fes, Morocco, our story began..."</p>
+            <div class="signature" id="dynamicSignature">❤️ من أجل حبي (for my love) ❤️</div>
+        </div>
+        
+        <div class="hearts">
+            <span>✨</span>
+            <span>💫</span>
+            <span>⭐</span>
+            <span>🌙</span>
+        </div>
+        
+        <div class="footer">
+            every star remembers • تحت نفس النجوم (under the same stars)
+        </div>
+    </div>
+    
+    <script>
+        (function() {
+            const canvas = document.getElementById('starCanvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Fixed seed for consistent stars (but romantic randomness)
+            const names = ["You", "Me", "Us", "Forever", "Love", "Heart", "Dream", "Joy", "Sweet", "Kiss", "Fes", "Morocco", "Sahara"];
+            
+            // Stars data with fixed positions for reproducibility, but different brightness
+            let stars = [];
+            
+            function initStars() {
+                stars = [];
+                for (let i = 0; i < 350; i++) { // More stars for Moroccan sky
+                    // More stars clustered in a band (milky way effect)
+                    let band = Math.random() > 0.6;
+                    let x, y;
+                    
+                    if (band) {
+                        // Milky way band across the middle
+                        x = 0.1 + Math.random() * 0.8;
+                        y = 0.3 + Math.random() * 0.4;
+                    } else {
+                        x = Math.random();
+                        y = Math.random();
+                    }
+                    
+                    // Adjust for more interesting distribution
+                    x = Math.pow(x, 1.2); // slight cluster to left
+                    y = Math.pow(y, 1.1);
+                    
+                    stars.push({
+                        x: x * width,
+                        y: y * height,
+                        size: 0.5 + Math.random() * 3,
+                        brightness: 0.5 + Math.random() * 0.8,
+                        twinkleSpeed: 0.5 + Math.random() * 2,
+                        phase: Math.random() * Math.PI * 2,
+                        name: Math.random() > 0.92 ? names[Math.floor(Math.random() * names.length)] : null
+                    });
+                }
+                
+                // Add some bigger 'planets' or special stars
+                for (let i = 0; i < 8; i++) {
+                    stars.push({
+                        x: 0.2 + Math.random() * 0.6 * width,
+                        y: 0.2 + Math.random() * 0.6 * height,
+                        size: 4 + Math.random() * 5,
+                        brightness: 0.8 + Math.random() * 0.5,
+                        twinkleSpeed: 0.2 + Math.random(),
+                        phase: Math.random() * Math.PI * 2,
+                        name: i === 0 ? "❤️" : (i === 1 ? "Fes" : (i === 2 ? "⭐" : null))
+                    });
+                }
+                
+                // Add a special star for Fes
+                stars.push({
+                    x: width * 0.55,
+                    y: height * 0.4,
+                    size: 8,
+                    brightness: 1.2,
+                    twinkleSpeed: 0.3,
+                    phase: 0,
+                    name: "Fes ⵣ"
+                });
+                
+                // Add a Sahara star
+                stars.push({
+                    x: width * 0.7,
+                    y: height * 0.65,
+                    size: 6,
+                    brightness: 1,
+                    twinkleSpeed: 0.4,
+                    phase: 1.5,
+                    name: "Sahara ✨"
+                });
+            }
+            initStars();
+            
+            // Special heart constellation (connecting some stars)
+            const heartPoints = [
+                [0.35, 0.45], [0.4, 0.4], [0.45, 0.45], [0.5, 0.55], 
+                [0.55, 0.45], [0.6, 0.4], [0.65, 0.45], [0.5, 0.7]
+            ];
+            
+            // Convert to pixel coordinates and add to stars if close
+            const heartStars = [];
+            heartPoints.forEach(([px, py], idx) => {
+                const cx = px * width;
+                const cy = py * height;
+                // Find closest star or create one
+                let closest = null;
+                let minDist = 30;
+                stars.forEach(s => {
+                    const dist = Math.hypot(s.x - cx, s.y - cy);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        closest = s;
+                    }
+                });
+                if (closest) {
+                    heartStars.push(closest);
+                } else {
+                    // Create a new star for this heart point
+                    const newStar = {
+                        x: cx,
+                        y: cy,
+                        size: 3.5,
+                        brightness: 1,
+                        twinkleSpeed: 0.8,
+                        phase: idx * 0.5,
+                        name: idx === 3 ? "❤️" : null
+                    };
+                    stars.push(newStar);
+                    heartStars.push(newStar);
+                }
+            });
+            
+            // Draw everything
+            function drawStars(timestamp) {
+                ctx.clearRect(0, 0, width, height);
+                
+                // Draw subtle nebula background with Moroccan-inspired colors
+                const gradient = ctx.createRadialGradient(width*0.5, height*0.5, 50, width*0.5, height*0.5, 400);
+                gradient.addColorStop(0, 'rgba(180, 100, 60, 0.15)'); // Terracotta
+                gradient.addColorStop(0.3, 'rgba(100, 60, 120, 0.1)'); // Purple
+                gradient.addColorStop(0.6, 'rgba(40, 20, 70, 0.1)');
+                gradient.addColorStop(1, 'rgba(10, 5, 30, 0)');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, width, height);
+                
+                // Second nebula in another corner (Sahara sands)
+                const gradient2 = ctx.createRadialGradient(width*0.2, height*0.3, 30, width*0.2, height*0.3, 300);
+                gradient2.addColorStop(0, 'rgba(200, 140, 60, 0.1)'); // Sand color
+                gradient2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = gradient2;
+                ctx.fillRect(0, 0, width, height);
+                
+                // Draw star connections (heart constellation)
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(255, 180, 180, 0.35)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([5, 8]);
+                
+                // Connect heart points in order
+                for (let i = 0; i < heartStars.length - 1; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(heartStars[i].x, heartStars[i].y);
+                    ctx.lineTo(heartStars[i+1].x, heartStars[i+1].y);
+                    ctx.strokeStyle = 'rgba(255, 140, 200, 0.5)';
+                    ctx.stroke();
+                }
+                // Connect last to first to make a cupid's bow
+                ctx.beginPath();
+                ctx.moveTo(heartStars[0].x, heartStars[0].y);
+                ctx.lineTo(heartStars[6].x, heartStars[6].y);
+                ctx.strokeStyle = 'rgba(255, 140, 200, 0.4)';
+                ctx.stroke();
+                
+                ctx.setLineDash([]); // reset
+                
+                // Draw all stars
+                const time = Date.now() / 500;
+                stars.forEach(star => {
+                    // Twinkling effect
+                    const twinkle = Math.sin(time * star.twinkleSpeed + star.phase) * 0.2 + 0.8;
+                    const brightness = Math.min(1, star.brightness * twinkle);
+                    
+                    // Color based on "temperature" - warm Moroccan tones for some stars
+                    let r, g, b;
+                    if (star.name === "Fes ⵣ" || star.name === "Sahara ✨") {
+                        // Special golden color for Moroccan stars
+                        r = 255;
+                        g = 220 + Math.floor(35 * brightness);
+                        b = 140;
+                    } else if (Math.random() > 0.7) {
+                        // Warm stars
+                        r = 255;
+                        g = 180 + Math.floor(75 * brightness);
+                        b = 140;
+                    } else {
+                        // Cool stars
+                        r = 220;
+                        g = 220;
+                        b = 255;
+                    }
+                    
+                    ctx.beginPath();
+                    
+                    // Glow effect for bigger stars
+                    if (star.size > 3) {
+                        const gradient = ctx.createRadialGradient(star.x, star.y, 0, star.x, star.y, star.size * 2.5);
+                        gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${brightness})`);
+                        gradient.addColorStop(0.5, `rgba(${r-30}, ${g-30}, ${b-30}, ${brightness*0.3})`);
+                        gradient.addColorStop(1, 'rgba(0,0,0,0)');
+                        ctx.fillStyle = gradient;
+                        ctx.arc(star.x, star.y, star.size * 2.2, 0, 2 * Math.PI);
+                        ctx.fill();
+                    }
+                    
+                    // Star core
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.size * 0.8, 0, 2 * Math.PI);
+                    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${brightness})`;
+                    ctx.fill();
+                    
+                    // Add sparkle cross for some stars
+                    if (star.size > 2.5 && Math.random() > 0.6) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${brightness*0.7})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(star.x - star.size*2, star.y);
+                        ctx.lineTo(star.x + star.size*2, star.y);
+                        ctx.moveTo(star.x, star.y - star.size*2);
+                        ctx.lineTo(star.x, star.y + star.size*2);
+                        ctx.stroke();
+                    }
+                    
+                    // Draw star name if any
+                    if (star.name) {
+                        ctx.font = star.name === "Fes ⵣ" ? 'bold 22px "Segoe UI", "Arial", sans-serif' : 'bold 18px "Segoe UI", "Arial", sans-serif';
+                        ctx.fillStyle = star.name === "Fes ⵣ" ? 'rgba(255, 215, 130, 0.95)' : 'rgba(255, 230, 200, 0.9)';
+                        ctx.shadowColor = 'rgba(255, 200, 100, 0.8)';
+                        ctx.shadowBlur = 15;
+                        ctx.fillText(star.name, star.x + 15, star.y - 15);
+                        ctx.shadowBlur = 0;
+                    }
+                });
+                
+                // Draw special message overlay for a "shooting star"
+                if (Math.random() < 0.002) { // rare shooting star
+                    const sx = Math.random() * width * 0.8;
+                    const sy = Math.random() * height * 0.4;
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(255, 220, 150, 0.9)';
+                    ctx.lineWidth = 3;
+                    ctx.moveTo(sx, sy);
+                    ctx.lineTo(sx + 60, sy - 30);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(sx + 65, sy - 35, 6, 0, 2*Math.PI);
+                    ctx.fillStyle = 'rgba(255, 220, 150, 0.9)';
+                    ctx.fill();
+                }
+                
+                requestAnimationFrame(drawStars);
+            }
+            
+            requestAnimationFrame(drawStars);
+            
+            // Handle date change
+            const dateInput = document.getElementById('specialDate');
+            const locationSelect = document.getElementById('location');
+            const messagePara = document.getElementById('starMessage');
+            const signatureDiv = document.getElementById('dynamicSignature');
+            
+            function updateMessage() {
+                const date = new Date(dateInput.value + 'T12:00:00');
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                const dateStr = date.toLocaleDateString('en-US', options);
+                
+                let locationText = "";
+                let signatureText = "";
+                
+                if (locationSelect.value === 'paris') {
+                    locationText = "Paris, the city of love";
+                    signatureText = "❤️ for my love ❤️";
+                } else if (locationSelect.value === 'nyc') {
+                    locationText = "New York, the city that never sleeps";
+                    signatureText = "❤️ for my love ❤️";
+                } else if (locationSelect.value === 'tokyo') {
+                    locationText = "Tokyo, where stars meet cherry blossoms";
+                    signatureText = "❤️ 愛しています ❤️";
+                } else if (locationSelect.value === 'london') {
+                    locationText = "London, under the same moon";
+                    signatureText = "❤️ for my love ❤️";
+                } else if (locationSelect.value === 'sydney') {
+                    locationText = "Sydney, where the southern cross shines";
+                    signatureText = "❤️ for my love ❤️";
+                } else if (locationSelect.value === 'fes') {
+                    locationText = "Fes, the spiritual heart of Morocco";
+                    signatureText = "❤️ من أجل حبي (for my love) ❤️";
+                } else if (locationSelect.value === 'marrakech') {
+                    locationText = "Marrakech, the red city under starry skies";
+                    signatureText = "❤️ من أجل حبي ❤️";
+                } else if (locationSelect.value === 'casablanca') {
+                    locationText = "Casablanca, where timeless romance begins";
+                    signatureText = "❤️ من أجل حبي ❤️";
+                } else {
+                    locationText = "our special place";
+                    signatureText = "❤️ for my love ❤️";
+                }
+                
+                // Romantic messages based on location and date
+                let messages = [];
+                
+                if (locationSelect.value === 'fes' || locationSelect.value === 'marrakech' || locationSelect.value === 'casablanca') {
+                    messages = [
+                        `"On this night, ${dateStr}, the stars over Fes whispered your name before we even met..."`,
+                        `"The universe conspired on ${dateStr} to bring us together under the Moroccan sky."`,
+                        `"Look up, my love. These same stars over Fes watched over you on ${dateStr} before I held you."`,
+                        `"${dateStr} — the night the Moroccan cosmos painted this sky just for us."`,
+                        `"Even the stars over the Atlas Mountains paused on ${dateStr} to witness our beginning."`,
+                        `"From the medina of Fes to the stars above, our love story was written in the constellations."`,
+                        `"Under the Moroccan moon on ${dateStr}, the stars aligned perfectly for us."`
+                    ];
+                } else {
+                    messages = [
+                        `"On this night, ${dateStr}, the stars whispered your name before we even met..."`,
+                        `"The universe conspired on ${dateStr} to bring us together under this exact sky."`,
+                        `"Look up, my love. These same stars watched over you on ${dateStr} before I held you."`,
+                        `"${dateStr} — the night the cosmos painted this sky just for us."`,
+                        `"Every constellation on ${dateStr} was a love letter waiting to be read by us."`,
+                        `"Even the stars paused on ${dateStr} to witness the beginning of our story."`,
+                        `"This sky from ${dateStr} is now forever etched in my heart, because it's the sky you were under."`
+                    ];
+                }
+                
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                messagePara.textContent = randomMessage;
+                
+                signatureDiv.innerHTML = signatureText;
+            }
+            
+            dateInput.addEventListener('change', updateMessage);
+            locationSelect.addEventListener('change', updateMessage);
+            
+            // Trigger initial message
+            setTimeout(updateMessage, 100);
+            
+            // Also update on page load with a nice default
+            window.addEventListener('load', () => {
+                // Set to a romantic default date if empty
+                if (!dateInput.value) {
+                    const today = new Date();
+                    const year = today.getFullYear();
+                    const month = String(today.getMonth() + 1).padStart(2, '0');
+                    const day = String(today.getDate()).padStart(2, '0');
+                    dateInput.value = `${year}-${month}-${day}`;
+                }
+                updateMessage();
+            });
+            
+            // Resize canvas if needed (but we keep fixed size for quality)
+            // Extra touch: add click to create a new star with a heart
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                
+                const mouseX = (e.clientX - rect.left) * scaleX;
+                const mouseY = (e.clientY - rect.top) * scaleY;
+                
+                // Add a little heart burst
+                for (let i = 0; i < 3; i++) {
+                    stars.push({
+                        x: mouseX + (Math.random() - 0.5) * 40,
+                        y: mouseY + (Math.random() - 0.5) * 40,
+                        size: 2 + Math.random() * 4,
+                        brightness: 1,
+                        twinkleSpeed: 0.5 + Math.random(),
+                        phase: Math.random() * Math.PI * 2,
+                        name: i === 1 ? "❤️" : null
+                    });
+                }
+                
+                // Temporary message
+                messagePara.textContent = "💫 You added a new star to our Moroccan sky! 💫";
+                setTimeout(updateMessage, 2000);
+            });
+            
+        })();
+    </script>
+</body>
+</html>
